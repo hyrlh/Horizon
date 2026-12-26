@@ -24,7 +24,10 @@ from ..models import ContentItem, SourceType, RSSSourceConfig
 logger = logging.getLogger(__name__)
 
 # Identify feed requests: some publishers reject httpx's default User-Agent.
-RSS_USER_AGENT = f"Horizon/{__version__} (+https://github.com/Thysrael/Horizon)"
+# SEC requires an application name and contact email in the User-Agent. Keep
+# the address generic so the public workflow does not disclose a personal
+# mailbox while still satisfying the SEC feed's request policy.
+RSS_USER_AGENT = f"Horizon/{__version__} horizon@example.com"
 MAX_CONCURRENT_FEEDS = 3
 
 # Rate-limited feeds (e.g. Reddit RSS answers bursts with 429) are retried with

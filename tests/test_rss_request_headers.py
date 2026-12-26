@@ -43,6 +43,7 @@ def test_feed_publisher_rejecting_httpx_default_user_agent_is_readable():
     assert result.items[0].content == "Original publisher summary."
     assert result.items[0].published_at == datetime(2026, 11, 2, 9, tzinfo=timezone.utc)
     assert "Horizon" in requests[1].headers["User-Agent"]
+    assert "@" in requests[1].headers["User-Agent"]
 
 
 def test_reader_identity_does_not_mutate_shared_client_or_drop_other_headers():
@@ -68,6 +69,7 @@ def test_reader_identity_does_not_mutate_shared_client_or_drop_other_headers():
     assert asyncio.run(run()).status == "success"
     assert requests[0].headers["X-Request-Context"] == "shared-client"
     assert "Horizon" in requests[0].headers["User-Agent"]
+    assert "@" in requests[0].headers["User-Agent"]
     assert requests[1].headers["User-Agent"].startswith("python-httpx/")
 
 

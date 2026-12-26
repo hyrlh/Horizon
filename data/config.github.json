@@ -191,10 +191,31 @@
         "profile": "finance-news"
       },
       {
-        "name": "SEC Structured Filings",
-        "url": "https://www.sec.gov/Archives/edgar/usgaap.rss.xml",
+        "name": "SEC 10-K Filings",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&output=atom&count=10&type=10-K",
         "enabled": true,
         "category": "sec-filings",
+        "profile": "finance-news"
+      },
+      {
+        "name": "SEC 10-Q Filings",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&output=atom&count=10&type=10-Q",
+        "enabled": true,
+        "category": "sec-filings",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Google News China A-shares",
+        "url": "https://news.google.com/rss/search?q=%E4%B8%AD%E5%9B%BD+A%E8%82%A1+OR+%E4%B8%AD%E5%9B%BD%E8%82%A1%E5%B8%82&hl=zh-CN&gl=CN&ceid=CN%3Azh-Hans",
+        "enabled": true,
+        "category": "china-a-shares",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Google News Investment Research",
+        "url": "https://news.google.com/rss/search?q=%28semiconductor+OR+%22cloud+computing%22+OR+%22network+infrastructure%22+OR+%22communications+company%22+OR+%22video+company%22+earnings+OR+capex+OR+valuation%29&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "finance",
         "profile": "finance-news"
       },
       {
@@ -242,7 +263,7 @@
       "channels": []
     },
     "gdelt": {
-      "enabled": true,
+      "enabled": false,
       "query": "(\"China A-shares\" OR \"A-share\" OR \"SEC filing\" OR valuation OR capex OR earnings OR semiconductor OR \"cloud computing\" OR \"network infrastructure\" OR \"communications company\" OR \"video company\")",
       "mode": "ArtList",
       "max_records": 30,
