@@ -1,6 +1,6 @@
 # Evaluation goal
 
-Evaluate whether a technology blog post rewards careful reading and gives technical readers durable understanding they can transfer to other work. Score the article itself, not the reputation of its author or publisher.
+Evaluate whether a technology blog post rewards careful reading and gives technical readers durable understanding they can transfer to other work. Give particular weight to audio-video systems, WebRTC/RTP, QoE, latency, codecs, media pipelines, mobile and browser platforms, hardware encoding, C++/Rust, GPU inference, real-time ASR/TTS, voice agents, and video understanding. Score the article itself, not the reputation of its author or publisher.
 
 # Scoring rubric
 

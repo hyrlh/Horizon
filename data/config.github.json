@@ -191,6 +191,13 @@
         "profile": "finance-news"
       },
       {
+        "name": "SEC Structured Filings",
+        "url": "https://www.sec.gov/Archives/edgar/usgaap.rss.xml",
+        "enabled": true,
+        "category": "sec-filings",
+        "profile": "finance-news"
+      },
+      {
         "name": "CNBC Finance",
         "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
         "enabled": true,
@@ -235,10 +242,10 @@
       "channels": []
     },
     "gdelt": {
-      "enabled": false,
-      "query": "(AI infrastructure OR semiconductor OR cloud computing OR video conferencing OR streaming) earnings",
+      "enabled": true,
+      "query": "(\"China A-shares\" OR \"A-share\" OR \"SEC filing\" OR valuation OR capex OR earnings OR semiconductor OR \"cloud computing\" OR \"network infrastructure\" OR \"communications company\" OR \"video company\")",
       "mode": "ArtList",
-      "max_records": 50,
+      "max_records": 30,
       "timespan": "24h",
       "language": "english",
       "country": "US",
@@ -246,8 +253,8 @@
       "profile": "finance-news"
     },
     "google_news": {
-      "enabled": false,
-      "query": "(WebRTC OR RTP OR RTCP OR FFmpeg OR GStreamer OR AV1 OR HEVC OR VVC OR \"real-time ASR\" OR \"video understanding\")",
+      "enabled": true,
+      "query": "(WebRTC OR RTP OR RTCP OR \"congestion control\" OR \"weak network\" OR QoE OR \"end-to-end latency\" OR \"audio video sync\" OR AV1 OR HEVC OR VVC OR FFmpeg OR GStreamer OR \"Chromium WebRTC\" OR \"Android media\" OR \"iOS media\" OR \"hardware encoding\" OR \"GPU inference\" OR \"real-time ASR\" OR TTS OR \"voice agent\" OR \"video understanding\")",
       "language": "en",
       "country": "US",
       "ceid": "US:en",
@@ -273,15 +280,31 @@
         "categories": [
           "webrtc",
           "rtp",
+          "rtcp",
+          "congestion-control",
+          "qoe",
+          "weak-network",
+          "e2e-latency",
+          "av-sync",
           "ffmpeg",
           "gstreamer",
           "codec",
+          "av1",
+          "hevc",
+          "vvc",
           "browser-media",
+          "chromium-webrtc",
           "web-platform",
           "web-standards",
-          "engineering",
+          "android-media",
+          "ios-media",
+          "hardware-encoding",
           "media-pipeline",
-          "network-edge"
+          "network-edge",
+          "cpp",
+          "rust",
+          "engineering",
+          "audio-video"
         ]
       },
       "ai_media": {
@@ -292,8 +315,12 @@
           "ai-inference",
           "ai-infrastructure",
           "gpu-hardware",
+          "gpu-inference",
+          "realtime-asr-tts",
+          "voice-agent",
+          "video-understanding",
           "cloud-infra",
-          "audio-video"
+          "streaming-cloud"
         ]
       },
       "investment": {
@@ -301,9 +328,17 @@
         "limit": 5,
         "categories": [
           "finance",
+          "china-a-shares",
           "sec-filings",
           "company-news",
-          "market-macro"
+          "company-earnings",
+          "valuation",
+          "capex",
+          "market-macro",
+          "semiconductor",
+          "cloud-computing",
+          "network-infrastructure",
+          "communications-video"
         ]
       }
     },

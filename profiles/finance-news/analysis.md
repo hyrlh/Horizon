@@ -1,6 +1,6 @@
 # Evaluation goal
 
-Evaluate whether a financial news item gives readers timely, credible, and materially useful information about the economy, markets, companies, or policy.
+Evaluate whether a financial news item gives readers timely, credible, and materially useful information about the economy, China A-shares, SEC filings, company earnings, valuation, capital expenditure, semiconductors, cloud computing, network infrastructure, communications companies, video companies, or policy.
 
 # Scoring rubric
 

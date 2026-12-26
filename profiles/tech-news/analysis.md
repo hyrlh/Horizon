@@ -1,6 +1,6 @@
 # Evaluation goal
 
-Evaluate the importance of timely technology news for readers interested in software engineering, artificial intelligence, machine learning, computer systems, hardware, open source, and the technology industry.
+Evaluate the importance of timely technology news for readers interested in audio-video systems, WebRTC and RTP/RTCP, QoE and latency, codecs, media pipelines, mobile and browser platforms, hardware encoding, C++ and Rust, artificial intelligence, real-time ASR/TTS, voice agents, video understanding, GPU inference, cloud infrastructure, open source, and the technology industry.
 
 # Scoring rubric
 
