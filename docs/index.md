@@ -19,9 +19,12 @@ title: Home
 
 <ul>
   {% assign zh_posts = site.posts | where: "lang", "zh" %}
+  {% if zh_posts.size == 0 %}
+    {% assign zh_posts = site.posts %}
+  {% endif %}
   {% for post in zh_posts limit:20 %}
     <li>
-      <a href="{{ post.url | relative_url }}">{{ post.date | date: "%Y-%m-%d" }}</a>
+      <a href="{{ post.url | relative_url }}">{{ post.date | date: "%Y-%m-%d" }} · {{ post.title }}</a>
     </li>
   {% else %}
     <li><em>暂无内容</em></li>
