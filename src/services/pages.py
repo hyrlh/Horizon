@@ -22,8 +22,21 @@ def _escape_jekyll_liquid(content: str) -> str:
     return "{% raw %}\n" + escaped + "\n{% endraw %}\n"
 
 
-def _pages_post_body(content: str, language: str) -> str:
+def _pages_post_body(
+    content: str,
+    language: str,
+    sidebar_html: str | None = None,
+) -> str:
     """The body of a GitHub Pages post, laid out right to left when the language needs it."""
+    if sidebar_html:
+        direction = f' dir="rtl" lang="{html.escape(language)}"' if is_rtl(language) else ""
+        layout = (
+            f'<div class="digest-layout"{direction}>\n'
+            f'{sidebar_html}\n'
+            f'<div class="digest-content" markdown="1">\n{content}\n</div>\n'
+            "</div>"
+        )
+        return _escape_jekyll_liquid(layout)
     body = _escape_jekyll_liquid(content)
     if not is_rtl(language):
         return body
@@ -31,7 +44,13 @@ def _pages_post_body(content: str, language: str) -> str:
     return f'<div dir="rtl" lang="{html.escape(language)}" markdown="1">\n\n{body}\n</div>\n'
 
 
-def save_pages_post(summary: str, date: str, lang: str) -> Path:
+def save_pages_post(
+    summary: str,
+    date: str,
+    lang: str,
+    *,
+    sidebar_html: str | None = None,
+) -> Path:
     posts = Path("docs/_posts")
     posts.mkdir(parents=True, exist_ok=True)
     path = safe_output_path(posts, f"{date}-summary-{lang}.md")
@@ -48,5 +67,8 @@ def save_pages_post(summary: str, date: str, lang: str) -> Path:
     heading, newline, body = summary.partition("\n")
     if newline and heading.startswith("# "):
         summary = body.strip()
-    path.write_text(front_matter + _pages_post_body(summary, lang), encoding="utf-8")
+    path.write_text(
+        front_matter + _pages_post_body(summary, lang, sidebar_html=sidebar_html),
+        encoding="utf-8",
+    )
     return path

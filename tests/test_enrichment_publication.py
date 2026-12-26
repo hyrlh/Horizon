@@ -162,13 +162,20 @@ def test_partial_enrichment_excludes_failures_from_digest_and_delivery(pipeline,
     summary_path, = orchestrator.storage.summaries_dir.glob("*.md")
     summary = summary_path.read_text(encoding="utf-8")
     post_path, = (tmp_path / "docs" / "_posts").glob("*.md")
-    for text in (summary, post_path.read_text(encoding="utf-8")):
-        assert "从 2 条内容中筛选出 1 条重要资讯" in text
-        assert "中文标题" in text
-        assert "中文摘要。" in text
-        assert "Original English title" not in text
-        assert "English analysis fallback" not in text
-        assert str(failed.url) not in text
+    post = post_path.read_text(encoding="utf-8")
+    assert "从 2 条内容中筛选出 1 条重要资讯" in summary
+    assert "中文标题" in summary
+    assert "中文摘要。" in summary
+    assert "Original English title" not in summary
+    assert "English analysis fallback" not in summary
+    assert str(failed.url) not in summary
+    assert "从 2 条内容中筛选出 1 条重要资讯" in post
+    assert "中文标题" in post
+    assert "中文摘要。" in post
+    # The Pages sidebar intentionally keeps the complete fetched index.
+    assert "Original English title" in post
+    assert str(failed.url) in post
+    assert "English analysis fallback" not in post
     delivery = orchestrator.publisher.webhook.send_daily_summary.await_args.kwargs
     assert delivery["summary"] == summary
     assert delivery["important_items"] == [successful]
@@ -312,9 +319,15 @@ def _assert_no_unescaped_liquid_outside_raw(body: str) -> None:
     pos = 0
     for raw_match in _LIQUID_RAW_RE.finditer(body):
         outside = body[pos:raw_match.start()]
+        safe_breakout = re.fullmatch(
+            r"\{\{\s*'\{%\'\s*\}\}-?\s*endraw\s*-?%\}",
+            outside.strip(),
+            re.IGNORECASE,
+        )
         assert (
             outside.strip() == ""
-            or re.fullmatch(r"\{\{\s*'\{%'\s*\}\}-?\s*endraw\s*-?%\}", outside.strip(), re.IGNORECASE)
+            or safe_breakout
+            or not re.search(r"\{%|\{\{", outside)
         ), f"Unsafe content outside raw block: {outside!r}"
         end_match = _LIQUID_ENDRAW_RE.search(body, raw_match.end())
         assert end_match is not None, "Unclosed {% raw %} block"
@@ -367,8 +380,8 @@ def test_published_pages_post_escapes_liquid_while_preserving_other_outputs(pipe
     assert post.startswith("---\n")
     _, _, post_body = post.split("---\n", 2)
     post_body = post_body.lstrip("\n")
-    assert post_body.startswith("{% raw %}\n")
-    assert post_body.endswith("\n{% endraw %}\n")
+    assert post_body.startswith("{% raw %}\n<div class=\"digest-layout\">\n")
+    assert post_body.endswith("</div>\n</div>\n{% endraw %}\n")
     _assert_no_unescaped_liquid_outside_raw(post_body)
 
     # Non-Jekyll outputs must NOT be polluted with Jekyll raw directives

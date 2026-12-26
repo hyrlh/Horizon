@@ -133,6 +133,106 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
 
+/* --- Daily digest two-column layout --- */
+.digest-layout {
+  display: grid;
+  grid-template-columns: minmax(205px, 240px) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.digest-content {
+  min-width: 0;
+}
+
+.digest-sidebar {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 0.85rem;
+  border: 1px solid var(--hz-border);
+  border-radius: 8px;
+  background: var(--hz-surface);
+  color: var(--hz-text);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.digest-sidebar-title {
+  margin-bottom: 0.65rem;
+  color: var(--hz-text);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.digest-sidebar-section {
+  margin: 0.55rem 0 0;
+  border: 1px solid var(--hz-border);
+  border-radius: 6px;
+  background: var(--hz-bg);
+}
+
+.digest-sidebar-section summary {
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  color: var(--hz-text);
+  font-weight: 700;
+}
+
+.digest-sidebar-section ol {
+  margin: 0;
+  padding: 0.25rem 0.65rem 0.55rem 2rem;
+}
+
+.digest-sidebar-section li {
+  margin: 0.45rem 0;
+  padding-inline-start: 0.1rem;
+}
+
+.digest-sidebar-item a {
+  color: var(--hz-link) !important;
+  text-decoration: none;
+}
+
+.digest-sidebar-item a:hover {
+  text-decoration: underline;
+}
+
+.digest-sidebar small {
+  display: block;
+  color: var(--hz-text-muted);
+  font-size: 0.82em;
+}
+
+.digest-content > ol,
+.digest-content > [dir="rtl"] > ol {
+  border: 1px solid var(--hz-border);
+  border-radius: 4px;
+  padding-block: 0.8em;
+  padding-inline: 2em 0.8em;
+  background: var(--hz-surface);
+}
+
+.digest-content > blockquote:first-of-type,
+.digest-content > [dir="rtl"] > blockquote:first-of-type {
+  border-inline-start-color: var(--hz-accent);
+  color: var(--hz-text-muted);
+  font-style: normal;
+}
+
+@media (max-width: 900px) {
+  .digest-layout {
+    display: block;
+  }
+
+  .digest-sidebar {
+    position: static;
+    max-height: none;
+    margin-block-end: 1.25rem;
+  }
+}
+
 /* --- TOC Ordered List --- */
 .main-content > ol,
 .main-content > [dir="rtl"] > ol {

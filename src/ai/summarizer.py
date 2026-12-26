@@ -192,6 +192,108 @@ class DailySummarizer:
         safe_profile_id = re.sub(r"[^a-zA-Z0-9_-]+", "-", profile_id).strip("-")
         return f"item-{safe_profile_id or 'unclassified'}-{index}"
 
+    @staticmethod
+    def _item_score(item: ContentItem) -> float:
+        analysis = item.processing.analysis if item.processing else None
+        return float(analysis.score) if analysis and analysis.score is not None else -1.0
+
+    def generate_sidebar(
+        self,
+        selected_items: List[ContentItem],
+        all_items: List[ContentItem],
+        language: str = "en",
+    ) -> str:
+        """Render a compact Pages sidebar for selected and fetched items."""
+        labels = get_labels(language)
+        selected_view = self.build_view(selected_items, language)
+        selected_by_object = {}
+        for group in selected_view.groups:
+            for view_item in group.items:
+                selected_by_object.setdefault(id(view_item.item), view_item)
+
+        def title_for(item: ContentItem) -> str:
+            artifact = (
+                item.processing.artifacts.get(language)
+                if item.processing
+                else None
+            )
+            return normalize_language(
+                artifact.title if artifact else item.title,
+                language,
+            )
+
+        def score_for(item: ContentItem) -> str:
+            score = self._item_score(item)
+            return f"{score:.1f}" if score >= 0 else labels["sidebar_score_unavailable"]
+
+        def source_for(item: ContentItem) -> str:
+            return str(
+                item.metadata.get("feed_name") or item.author or item.source_type.value
+            )
+
+        def time_for(item: ContentItem) -> str:
+            return labels["published_at"].format(dt=item.published_at)
+
+        def entry(item: ContentItem, *, anchor_id: Optional[str] = None) -> str:
+            title = html.escape(title_for(item), quote=False)
+            link = f"#{anchor_id}" if anchor_id else _safe_url(item.url)
+            if link:
+                title_html = f'<a href="{link}">{title}</a>'
+            else:
+                title_html = title
+            meta = html.escape(
+                f"{source_for(item)} · {time_for(item)} · {score_for(item)}",
+                quote=False,
+            )
+            return (
+                "<li>"
+                f"<div class=\"digest-sidebar-item\">{title_html}</div>"
+                f"<small>{meta}</small>"
+                "</li>"
+            )
+
+        selected_entries = []
+        for group in selected_view.groups:
+            selected_entries.extend(
+                entry(view_item.item, anchor_id=view_item.anchor_id)
+                for view_item in group.items
+            )
+
+        ordered_all = sorted(
+            enumerate(all_items),
+            key=lambda pair: (
+                -self._item_score(pair[1]),
+                -pair[1].published_at.timestamp(),
+                pair[0],
+            ),
+        )
+        all_entries = []
+        for _, item in ordered_all:
+            selected = selected_by_object.get(id(item))
+            all_entries.append(entry(item, anchor_id=selected.anchor_id if selected else None))
+
+        title = html.escape(labels["sidebar_title"], quote=False)
+        selected_label = html.escape(
+            labels["sidebar_selected"].format(count=len(selected_items)), quote=False
+        )
+        all_label = html.escape(
+            labels["sidebar_all"].format(count=len(all_items)), quote=False
+        )
+        return (
+            '<aside class="digest-sidebar" aria-label="'
+            f'{title}">'
+            f'<div class="digest-sidebar-title">{title}</div>'
+            '<details class="digest-sidebar-section" open>'
+            f'<summary>{selected_label}</summary>'
+            f'<ol>{"".join(selected_entries) or "<li>—</li>"}</ol>'
+            '</details>'
+            '<details class="digest-sidebar-section">'
+            f'<summary>{all_label}</summary>'
+            f'<ol>{"".join(all_entries) or "<li>—</li>"}</ol>'
+            '</details>'
+            '</aside>'
+        )
+
     async def generate_summary(
         self,
         items: List[ContentItem],

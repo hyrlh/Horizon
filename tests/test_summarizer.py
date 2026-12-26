@@ -149,6 +149,23 @@ def test_generate_summary_zh_uses_localized_selection_header_and_numeric_date():
     assert "Apr 25, 08:00" not in result
 
 
+def test_generate_sidebar_links_selected_items_and_lists_all_items():
+    selected = _make_item(1)
+    other = _make_item(2)
+
+    result = DailySummarizer().generate_sidebar(
+        [selected], [selected, other], language="en"
+    )
+
+    assert 'class="digest-sidebar"' in result
+    assert "Selected (1)" in result
+    assert "All fetched (2)" in result
+    assert 'href="#item-tech-news-1"' in result
+    assert 'href="https://example.com/items/2"' in result
+    assert "Important Item 1" in result
+    assert "Important Item 2" in result
+
+
 def test_russian_summary_uses_localized_labels_and_artifact():
     profiles = ProfileRegistry.load(Path(__file__).resolve().parents[1] / "profiles", "tech-news")
     summarizer = DailySummarizer(profile_names=profiles.names)

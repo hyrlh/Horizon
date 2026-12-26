@@ -121,6 +121,7 @@ class HorizonOrchestrator:
                 selected.items,
                 total_fetched=report.total_fetched,
                 date=datetime.now(timezone.utc).date().isoformat(),
+                all_items=analyzed_items,
             )
             summary.publication(published)
         except Exception as exc:

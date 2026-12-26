@@ -71,14 +71,26 @@ class DigestPublisher:
             self.console.print(f"{self.icons['email']} Checking for new email subscriptions...")
             self.email.check_subscriptions(self.storage)
 
-    async def publish(self, items: list[ContentItem], *, total_fetched: int, date: str) -> list[PublishedDigest]:
+    async def publish(
+        self,
+        items: list[ContentItem],
+        *,
+        total_fetched: int,
+        date: str,
+        all_items: list[ContentItem] | None = None,
+    ) -> list[PublishedDigest]:
         published = []
+        all_items = all_items if all_items is not None else items
         for lang in self.languages:
             localized = localized_items(items, lang)
             summary = await self.summarizer.generate_summary(localized, date, total_fetched, language=lang)
+            sidebar = self.summarizer.generate_sidebar(localized, all_items, language=lang)
             path = self.storage.save_daily_summary(date, summary, language=lang)
             self.console.print(f"{self.icons['save']} Saved {lang.upper()} summary to: {path}\n", markup=False)
-            digest = PublishedDigest(lang, pages_saved=self._publish_pages(summary, date, lang))
+            digest = PublishedDigest(
+                lang,
+                pages_saved=self._publish_pages(summary, date, lang, sidebar_html=sidebar),
+            )
             published.append(digest)
 
             if self.email:
@@ -102,10 +114,17 @@ class DigestPublisher:
                 digest.deliveries["WeChat"] = DeliveryCount(int(result.sent), 0 if result.language_filtered else 1)
         return published
 
-    def _publish_pages(self, summary: str, date: str, lang: str) -> bool:
+    def _publish_pages(
+        self,
+        summary: str,
+        date: str,
+        lang: str,
+        *,
+        sidebar_html: str | None = None,
+    ) -> bool:
         # The local archive is required, but a failed Pages copy must not block delivery.
         try:
-            path = save_pages_post(summary, date, lang)
+            path = save_pages_post(summary, date, lang, sidebar_html=sidebar_html)
         except (OSError, ValueError) as exc:
             self.console.print(
                 f"{self.icons['warning']} Failed to copy {lang.upper()} summary to docs/: {exc}\n",

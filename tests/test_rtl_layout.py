@@ -42,6 +42,22 @@ def test_left_to_right_pages_post_is_unchanged(tmp_path, monkeypatch, language) 
     assert _post_body(tmp_path, monkeypatch, language) == "{% raw %}\n## عنوان\n\n- بند\n{% endraw %}\n"
 
 
+def test_pages_post_wraps_sidebar_and_digest_content(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    post = save_pages_post(
+        "# Title\n\n## Selected\n\n- Item",
+        "2026-12-24",
+        "zh",
+        sidebar_html='<aside class="digest-sidebar">Selected</aside>',
+    )
+    body = post.read_text(encoding="utf-8").partition("\n---\n\n")[2]
+
+    assert body.startswith('{% raw %}\n<div class="digest-layout">')
+    assert '<aside class="digest-sidebar">Selected</aside>' in body
+    assert '<div class="digest-content" markdown="1">' in body
+    assert body.endswith("</div>\n</div>\n{% endraw %}\n")
+
+
 def test_publisher_tells_email_the_digest_language(tmp_path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     sent = []
