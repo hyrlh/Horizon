@@ -538,12 +538,20 @@ Trending items are snapshots of the live chart: item ids are date-scoped (`githu
         "url": "https://example.com/feed.xml",
         "enabled": true,
         "category": "ai-ml",
-        "profile": "auto"
+        "profile": "auto",
+        "lookback_hours": 336,
+        "max_items": 10
       }
     ]
   }
 }
 ```
+
+RSS sources use the global collection window by default. `lookback_hours` can
+extend the window for low-frequency engineering or release feeds without
+changing the window for every source. `max_items` caps the number of entries
+from one feed before AI analysis, which is useful for search-backed RSS feeds.
+Both values must be positive integers.
 
 ### Reddit
 

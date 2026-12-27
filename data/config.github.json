@@ -68,35 +68,45 @@
         "url": "https://www.webrtc-developers.com/rss.xml",
         "enabled": true,
         "category": "webrtc",
-        "profile": "tech-blog"
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "Chromium Blog",
         "url": "https://blog.chromium.org/feeds/posts/default?alt=rss",
         "enabled": true,
         "category": "browser-media",
-        "profile": "tech-news"
+        "profile": "tech-news",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "Chrome Developers",
         "url": "https://developer.chrome.com/blog/feed.xml",
         "enabled": true,
         "category": "web-platform",
-        "profile": "tech-blog"
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "GStreamer Planet",
         "url": "https://gstreamer.freedesktop.org/planet/atom.xml",
         "enabled": true,
         "category": "gstreamer",
-        "profile": "tech-blog"
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "FFmpeg Releases",
         "url": "https://github.com/FFmpeg/FFmpeg/releases.atom",
         "enabled": true,
         "category": "ffmpeg",
-        "profile": "tech-news"
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
       },
       {
         "name": "Pion WebRTC Releases",
@@ -110,21 +120,27 @@
         "url": "https://github.com/pion/rtp/releases.atom",
         "enabled": true,
         "category": "rtp",
-        "profile": "tech-blog"
+        "profile": "tech-blog",
+        "lookback_hours": 720,
+        "max_items": 2
       },
       {
         "name": "OpenH264 Releases",
         "url": "https://github.com/cisco/openh264/releases.atom",
         "enabled": true,
         "category": "codec",
-        "profile": "tech-news"
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
       },
       {
         "name": "GPAC Releases",
         "url": "https://github.com/gpac/gpac/releases.atom",
         "enabled": true,
         "category": "codec",
-        "profile": "tech-news"
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
       },
       {
         "name": "NVIDIA Developer Blog",
@@ -132,28 +148,36 @@
         "enabled": true,
         "category": "gpu-hardware",
         "profile": "tech-blog",
-        "content_extractor": "trafilatura"
+        "content_extractor": "trafilatura",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "web.dev",
         "url": "https://web.dev/blog/feed.xml",
         "enabled": true,
         "category": "web-platform",
-        "profile": "tech-blog"
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "W3C News",
         "url": "https://www.w3.org/blog/feed/",
         "enabled": true,
         "category": "web-standards",
-        "profile": "tech-news"
+        "profile": "tech-news",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "Google AI Blog",
         "url": "https://blog.google/technology/ai/rss/",
         "enabled": true,
         "category": "ai-media",
-        "profile": "tech-news"
+        "profile": "tech-news",
+        "lookback_hours": 336,
+        "max_items": 3
       },
       {
         "name": "vLLM Blog",
@@ -232,7 +256,135 @@
         "enabled": true,
         "category": "streaming-cloud",
         "profile": "tech-blog",
-        "content_extractor": "trafilatura"
+        "content_extractor": "trafilatura",
+        "lookback_hours": 336,
+        "max_items": 3
+      },
+      {
+        "name": "Google News RTC QoE",
+        "url": "https://news.google.com/rss/search?q=%28WebRTC+OR+RTP+OR+RTCP%29+%28media+OR+video+OR+audio+OR+realtime+OR+latency+OR+protocol+OR+%22congestion+control%22+OR+QoE%29+-skimmer+-casino+-slot+-credit+-payment+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "webrtc",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 8
+      },
+      {
+        "name": "Google News Codecs and Media Pipelines",
+        "url": "https://news.google.com/rss/search?q=%28AV1+OR+HEVC+OR+VVC+OR+FFmpeg+OR+GStreamer%29+%28encoder+OR+decoder+OR+video+OR+streaming+OR+codec%29+-market+-stock+-fund+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "codec",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 8
+      },
+      {
+        "name": "Google News Browser and Mobile Media",
+        "url": "https://news.google.com/rss/search?q=%28%22Chromium+WebRTC%22+OR+%22Android+media%22+OR+%22iOS+media%22+OR+%22browser+media%22+OR+%22hardware+encoding%22%29+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "browser-media",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 5
+      },
+      {
+        "name": "Google News Realtime AI Media",
+        "url": "https://news.google.com/rss/search?q=%28%22GPU+inference%22+OR+%22real-time+ASR%22+OR+TTS+OR+%22voice+agent%22+OR+%22video+understanding%22%29+%28audio+OR+video+OR+speech+OR+model+OR+inference%29+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "ai-media",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 8
+      },
+      {
+        "name": "Google News Communications and Video Companies",
+        "url": "https://news.google.com/rss/search?q=%28Agora+OR+Twilio+OR+Zoom+OR+LiveKit+OR+Dolby+OR+Harmonic%29+%28earnings+OR+revenue+OR+capex+OR+valuation+OR+%22annual+report%22%29+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "communications-video",
+        "profile": "finance-news",
+        "lookback_hours": 336,
+        "max_items": 6
+      },
+      {
+        "name": "Android Developers Blog",
+        "url": "https://android-developers.googleblog.com/feeds/posts/default?alt=rss",
+        "enabled": true,
+        "category": "android-media",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
+      },
+      {
+        "name": "ISO C++ Blog",
+        "url": "https://isocpp.org/blog/rss",
+        "enabled": true,
+        "category": "cpp",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
+      },
+      {
+        "name": "This Week in Rust",
+        "url": "https://this-week-in-rust.org/atom.xml",
+        "enabled": true,
+        "category": "rust",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
+      },
+      {
+        "name": "Hugging Face Blog",
+        "url": "https://huggingface.co/blog/feed.xml",
+        "enabled": true,
+        "category": "ai-inference",
+        "profile": "tech-blog",
+        "lookback_hours": 336,
+        "max_items": 3
+      },
+      {
+        "name": "SVT-AV1 Releases",
+        "url": "https://github.com/AOMediaCodec/SVT-AV1/releases.atom",
+        "enabled": true,
+        "category": "av1",
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
+      },
+      {
+        "name": "libvpx Releases",
+        "url": "https://github.com/webmproject/libvpx/releases.atom",
+        "enabled": true,
+        "category": "codec",
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
+      },
+      {
+        "name": "Janus WebRTC Releases",
+        "url": "https://github.com/meetecho/janus-gateway/releases.atom",
+        "enabled": true,
+        "category": "webrtc",
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
+      },
+      {
+        "name": "mediasoup Releases",
+        "url": "https://github.com/versatica/mediasoup/releases.atom",
+        "enabled": true,
+        "category": "webrtc",
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
+      },
+      {
+        "name": "aiortc Releases",
+        "url": "https://github.com/aiortc/aiortc/releases.atom",
+        "enabled": true,
+        "category": "webrtc",
+        "profile": "tech-news",
+        "lookback_hours": 720,
+        "max_items": 2
       }
     ],
     "reddit": {
@@ -274,7 +426,7 @@
       "profile": "finance-news"
     },
     "google_news": {
-      "enabled": true,
+      "enabled": false,
       "query": "(WebRTC OR RTP OR RTCP OR \"congestion control\" OR \"weak network\" OR QoE OR \"end-to-end latency\" OR \"audio video sync\" OR AV1 OR HEVC OR VVC OR FFmpeg OR GStreamer OR \"Chromium WebRTC\" OR \"Android media\" OR \"iOS media\" OR \"hardware encoding\" OR \"GPU inference\" OR \"real-time ASR\" OR TTS OR \"voice agent\" OR \"video understanding\")",
       "language": "en",
       "country": "US",

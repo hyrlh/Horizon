@@ -68,6 +68,39 @@ def test_timezone_less_pubdate_is_treated_as_utc() -> None:
     )
 
 
+def test_source_lookback_hours_can_include_older_entries(monkeypatch) -> None:
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 27, 12, tzinfo=tz or timezone.utc)
+
+    monkeypatch.setattr("src.scrapers.rss.datetime", FrozenDateTime)
+    feed = _FEED.replace("Fri, 24 Apr 2026 12:00:00 GMT", "Wed, 23 Dec 2026 12:00:00 GMT")
+    client = _make_feed_client(feed)
+    source = RSSSourceConfig(
+        name="Slow feed", url="https://example.com/feed.xml", lookback_hours=168
+    )
+
+    result = asyncio.run(
+        RSSScraper([source], client).fetch(
+            datetime(2026, 12, 26, 0, 0, tzinfo=timezone.utc)
+        )
+    )
+
+    assert [item.title for item in result.items] == ["Item 1"]
+
+
+def test_source_max_items_caps_feed_results() -> None:
+    client = _make_feed_client(_THREE_ENTRIES)
+    source = RSSSourceConfig(
+        name="Search feed", url="https://example.com/feed.xml", max_items=2
+    )
+
+    result = asyncio.run(RSSScraper([source], client).fetch(_SINCE))
+
+    assert [item.title for item in result.items] == ["Item 1", "Item 2"]
+
+
 @pytest.mark.parametrize("body,content_type,status", [
     ("<html><head><title>Just a moment...</title></head><body>403</body></html>", "text/html", "failure"),
     ("", "text/html", "failure"),

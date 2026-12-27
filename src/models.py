@@ -402,6 +402,12 @@ class RSSSourceConfig(BaseModel):
     category: Optional[str] = None
     content_extractor: Optional[str] = None
     profile: ProfileRoute = None
+    # Optional per-feed override for low-frequency sources. The global
+    # collection window remains the default for normal news feeds.
+    lookback_hours: Optional[int] = Field(default=None, gt=0)
+    # Keep search-backed feeds from flooding the analysis stage when a feed
+    # returns a large result set.
+    max_items: Optional[int] = Field(default=None, gt=0)
 
 
 class RedditSubredditConfig(BaseModel):

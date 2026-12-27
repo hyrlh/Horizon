@@ -8,7 +8,7 @@ import logging
 import math
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -195,6 +195,14 @@ class RSSScraper(BaseScraper):
             FetchResult: Feed content items and entry failures
         """
         result = FetchResult()
+        if source.lookback_hours is not None:
+            source_since = min(
+                since,
+                datetime.now(timezone.utc)
+                - timedelta(hours=source.lookback_hours),
+            )
+        else:
+            source_since = since
 
         # Expand environment variables in URL (e.g. ${LWN_TOKEN})
         feed_url = _expand_feed_url(source)
@@ -230,8 +238,11 @@ class RSSScraper(BaseScraper):
         for ordinal, (entry, link_entry) in enumerate(pairs, start=1):
             try:
                 published_at = self._parse_date(entry)
-                if not published_at or published_at < since:
+                if not published_at or published_at < source_since:
                     continue
+
+                if source.max_items is not None and len(result.items) >= source.max_items:
+                    break
 
                 entry_id = entry.get("id", entry.get("link", ""))
                 if not str(entry_id).strip():
