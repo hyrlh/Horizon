@@ -437,7 +437,7 @@
     }
   },
   "collection": {
-    "time_window_hours": 120
+    "time_window_hours": 24
   },
   "digest": {
     "max_items": 24,

@@ -166,6 +166,15 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
 }
 
+.digest-sidebar-metrics {
+  margin: 0 0 0.65rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 5px;
+  background: var(--hz-bg);
+  color: var(--hz-text-muted);
+  font-size: 0.78rem;
+}
+
 .digest-sidebar-section {
   margin: 0.55rem 0 0;
   border: 1px solid var(--hz-border);

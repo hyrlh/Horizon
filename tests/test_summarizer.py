@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from src.ai.markdown_utils import clean_app_summary_markdown
 from src.ai.summarizer import LABELS, DailySummarizer, _escape_markdown
+from src.ai.tokens import TokenUsageSnapshot
 from src.models import (
     ArtifactSource,
     ClassificationResult,
@@ -164,6 +165,28 @@ def test_generate_sidebar_links_selected_items_and_lists_all_items():
     assert 'href="https://example.com/items/2"' in result
     assert "Important Item 1" in result
     assert "Important Item 2" in result
+
+
+def test_generate_sidebar_displays_model_token_usage():
+    result = DailySummarizer().generate_sidebar(
+        [],
+        [_make_item(1)],
+        language="zh",
+        token_usage=TokenUsageSnapshot(total_input_tokens=1200, total_output_tokens=30),
+    )
+
+    assert "模型 Token：总计 1,230（输入 1,200，输出 30）" in result
+
+
+def test_generate_sidebar_reports_unavailable_model_token_usage():
+    result = DailySummarizer().generate_sidebar(
+        [],
+        [],
+        language="zh",
+        token_usage=TokenUsageSnapshot(total_input_tokens=0, total_output_tokens=0),
+    )
+
+    assert "模型 Token：服务未返回用量" in result
 
 
 def test_russian_summary_uses_localized_labels_and_artifact():

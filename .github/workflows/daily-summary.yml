@@ -2,8 +2,8 @@ name: Daily Horizon Summary
 
 on:
   schedule:
-    # 23:00 UTC is 07:00 in China Standard Time.
-    - cron: '0 23 * * *'
+    # 01:00 UTC is 09:00 in China Standard Time.
+    - cron: '0 1 * * *'
   workflow_dispatch:
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
       - name: Generate Chinese daily digest
         env:
           SUB2API_API_KEY: ${{ secrets.SUB2API_API_KEY }}
-        run: uv run horizon --hours 120 --log-level INFO
+        run: uv run horizon --hours 24 --log-level INFO
 
       - name: Set current date
         run: echo "DATE=$(date '+%Y-%m-%d')" >> "$GITHUB_ENV"

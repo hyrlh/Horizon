@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from rich.console import Console
 
 from ..ai.summarizer import DailySummarizer
+from ..ai.tokens import TokenUsageSnapshot
 from ..models import Config, ContentItem
 from ..processing import ProfileRegistry
 from ..storage.manager import StorageManager
@@ -78,13 +79,19 @@ class DigestPublisher:
         total_fetched: int,
         date: str,
         all_items: list[ContentItem] | None = None,
+        token_usage: TokenUsageSnapshot | None = None,
     ) -> list[PublishedDigest]:
         published = []
         all_items = all_items if all_items is not None else items
         for lang in self.languages:
             localized = localized_items(items, lang)
             summary = await self.summarizer.generate_summary(localized, date, total_fetched, language=lang)
-            sidebar = self.summarizer.generate_sidebar(localized, all_items, language=lang)
+            sidebar = self.summarizer.generate_sidebar(
+                localized,
+                all_items,
+                language=lang,
+                token_usage=token_usage,
+            )
             path = self.storage.save_daily_summary(date, summary, language=lang)
             self.console.print(f"{self.icons['save']} Saved {lang.upper()} summary to: {path}\n", markup=False)
             digest = PublishedDigest(

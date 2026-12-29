@@ -1,6 +1,7 @@
 import asyncio
 from datetime import datetime, timezone
 from io import StringIO
+from pathlib import Path
 import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -95,6 +96,8 @@ def test_run_counts_current_tokens_and_skips_filtered_languages(pipeline, reques
     assert "Delivery ZH Webhook skipped, WeChat skipped" in output
     assert "Tokens 1,230 (in: 1,200, out: 30) via openai" in output
     assert "previous-run" not in output
+    post = next(Path("docs/_posts").glob("*.md")).read_text(encoding="utf-8")
+    assert "模型 Token：总计 1,230（输入 1,200，输出 30）" in post
 
 
 @pytest.mark.parametrize("channel, expected", [

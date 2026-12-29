@@ -10,6 +10,7 @@ from .localization import (  # noqa: F401  (LABELS re-exported)
     LABELS, block_lead, get_labels, isolate, isolate_ltr, normalize_language,
 )
 from .markdown_utils import MARKDOWN_BACKSLASH_RE
+from .tokens import TokenUsageSnapshot
 from ..common.links import encode_digest_url, http_link
 from ..models import ContentItem
 
@@ -202,6 +203,7 @@ class DailySummarizer:
         selected_items: List[ContentItem],
         all_items: List[ContentItem],
         language: str = "en",
+        token_usage: TokenUsageSnapshot | None = None,
     ) -> str:
         """Render a compact Pages sidebar for selected and fetched items."""
         labels = get_labels(language)
@@ -279,10 +281,26 @@ class DailySummarizer:
         all_label = html.escape(
             labels["sidebar_all"].format(count=len(all_items)), quote=False
         )
+        token_metrics = ""
+        if token_usage is not None:
+            if token_usage.total_tokens:
+                token_text = labels["sidebar_tokens"].format(
+                    total=f"{token_usage.total_tokens:,}",
+                    input=f"{token_usage.total_input_tokens:,}",
+                    output=f"{token_usage.total_output_tokens:,}",
+                )
+            else:
+                token_text = labels["sidebar_tokens_unavailable"]
+            token_metrics = (
+                '<div class="digest-sidebar-metrics">'
+                f'{html.escape(token_text, quote=False)}'
+                '</div>'
+            )
         return (
             '<aside class="digest-sidebar" aria-label="'
             f'{title}">'
             f'<div class="digest-sidebar-title">{title}</div>'
+            f'{token_metrics}'
             '<details class="digest-sidebar-section" open>'
             f'<summary>{selected_label}</summary>'
             f'<ol>{"".join(selected_entries) or "<li>—</li>"}</ol>'
