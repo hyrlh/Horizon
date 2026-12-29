@@ -166,6 +166,26 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
 }
 
+.digest-home-link {
+  display: block;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--hz-link);
+  border-radius: 6px;
+  background: var(--hz-link);
+  color: var(--hz-bg) !important;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.digest-home-link:hover,
+.digest-home-link:focus-visible {
+  background: var(--hz-accent);
+  color: var(--hz-bg) !important;
+  text-decoration: none;
+}
+
 .digest-sidebar-metrics {
   margin: 0 0 0.65rem;
   padding: 0.45rem 0.55rem;

@@ -275,6 +275,9 @@ class DailySummarizer:
             all_entries.append(entry(item, anchor_id=selected.anchor_id if selected else None))
 
         title = html.escape(labels["sidebar_title"], quote=False)
+        home_label = labels["sidebar_home"]
+        home_label_text = html.escape(home_label, quote=False)
+        home_label_attr = html.escape(home_label, quote=True)
         selected_label = html.escape(
             labels["sidebar_selected"].format(count=len(selected_items)), quote=False
         )
@@ -300,6 +303,8 @@ class DailySummarizer:
             '<aside class="digest-sidebar" aria-label="'
             f'{title}">'
             f'<div class="digest-sidebar-title">{title}</div>'
+            f'<a class="digest-home-link" href="../../../" aria-label="{home_label_attr}">'
+            f'{home_label_text}</a>'
             f'{token_metrics}'
             '<details class="digest-sidebar-section" open>'
             f'<summary>{selected_label}</summary>'

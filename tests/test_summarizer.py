@@ -159,6 +159,8 @@ def test_generate_sidebar_links_selected_items_and_lists_all_items():
     )
 
     assert 'class="digest-sidebar"' in result
+    assert 'class="digest-home-link" href="../../../"' in result
+    assert "Back to home" in result
     assert "Selected (1)" in result
     assert "All fetched (2)" in result
     assert 'href="#item-tech-news-1"' in result
@@ -187,6 +189,13 @@ def test_generate_sidebar_reports_unavailable_model_token_usage():
     )
 
     assert "模型 Token：服务未返回用量" in result
+
+
+def test_generate_sidebar_localizes_home_link():
+    result = DailySummarizer().generate_sidebar([], [], language="zh")
+
+    assert 'class="digest-home-link" href="../../../"' in result
+    assert "回到首页" in result
 
 
 def test_russian_summary_uses_localized_labels_and_artifact():
