@@ -41,6 +41,24 @@
     });
   }
 
+  /** Keep the current page open when any site link is selected. */
+  function openLinksInNewTabs() {
+    function configureLink(link) {
+      link.target = '_blank';
+      var rel = (link.getAttribute('rel') || '').split(/\s+/).filter(Boolean);
+      if (rel.indexOf('noopener') === -1) rel.push('noopener');
+      if (rel.indexOf('noreferrer') === -1) rel.push('noreferrer');
+      link.setAttribute('rel', rel.join(' '));
+    }
+
+    document.querySelectorAll('a[href]').forEach(configureLink);
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      var link = target && target.closest ? target.closest('a[href]') : null;
+      if (link) configureLink(link);
+    }, true);
+  }
+
   /** Set up EN/中文 language toggle as a page-level control */
   function setupLanguageToggle() {
     // Create toggle buttons
@@ -100,7 +118,7 @@
       } else if (lang === 'zh' && /-en(?:\.html)?$/.test(path.replace(/\/$/, ''))) {
         target = path.replace(/-en(\.html)?$/, '-zh$1').replace(/-en\/$/, '-zh/');
       }
-      if (target) window.location.href = target;
+      if (target) window.open(target, '_blank', 'noopener,noreferrer');
     }
 
     function setLang(lang) {
@@ -127,6 +145,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     processScoreBadges();
     markSemanticElements();
+    openLinksInNewTabs();
     setupLanguageToggle();
   });
 })();
