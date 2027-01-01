@@ -8,11 +8,16 @@ from src.models import Config
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_daily_workflow_runs_after_nine_china_time_and_uses_24_hours():
-    workflow = (ROOT / ".github/workflows/daily-summary.yml").read_text(encoding="utf-8")
+def test_daily_workflow_runs_at_0830_china_time_and_uses_24_hours():
+    workflow_dir = ROOT / ".github/workflows"
+    workflow = (workflow_dir / "daily-summary.yml").read_text(encoding="utf-8")
+    template = (workflow_dir / "daily-summary.yml.disabled").read_text(encoding="utf-8")
     config = json.loads((ROOT / "data/config.github.json").read_text(encoding="utf-8"))
 
-    assert "- cron: '17 1 * * *'" in workflow
+    for content in (workflow, template):
+        schedules = [line.strip() for line in content.splitlines() if line.lstrip().startswith("- cron:")]
+        assert schedules == ["- cron: '30 0 * * *'"]
+
     assert "uv run horizon --hours 24 --log-level INFO" in workflow
     assert config["collection"]["time_window_hours"] == 24
 

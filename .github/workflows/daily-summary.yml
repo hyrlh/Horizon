@@ -2,8 +2,8 @@ name: Daily Horizon Summary
 
 on:
   schedule:
-    # 01:17 UTC is 09:17 in China Standard Time, offset from the hourly peak.
-    - cron: '17 1 * * *'
+    # 00:30 UTC is 08:30 Asia/Shanghai.
+    - cron: '30 0 * * *'
   workflow_dispatch:
 
 jobs:
