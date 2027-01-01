@@ -1,47 +1,20 @@
-# Daily schedule and token display
+# 每日发布、内容时效和用量
 
-## Goal
+## 目标与结果（2027-01-01 已完成）
 
-Run the daily digest around 09:00 China Standard Time, use a 24-hour default
-collection window, and show the model token usage for the run on the HTML page.
+- GitHub Actions 按北京时间每天 09:17 计划启动。实际启动会受排队影响，按本次运行开始时间向前取 24 小时，RSS 批次启动时统一确定截止时间。
+- “全部抓取”和“精选”使用同一批合格文章。保留 39 个 RSS 来源、原有主题、每源数量限制和评分门槛。侧栏继续展示模型返回的输入、输出和总 Token 数，缺失时提示不可用。
+- 另设独立于 Actions 的本机检查，每天北京时间 10:30 核对定时运行、首页入口和当天详情页。仅报告异常和发布状态，不自动补跑。检查依赖本机调度可用。
 
-## Acceptance criteria
+## 原因与修复
 
-- GitHub Actions schedule is 01:00 UTC, which is approximately 09:00 in China.
-- The workflow and GitHub configuration use a 24-hour default window.
-- Existing per-source lookback overrides remain available for low-frequency feeds.
-- The generated Pages sidebar shows total, input, and output token counts when
-  the provider returns usage, and a clear unavailable message otherwise.
-- Existing tests pass, with regression coverage for token display and schedule/config values.
+- 1 月 1 日补发的 77 条中有 56 条超过 24 小时，4 条精选均已过期。全局窗口被 27 个来源的 14 天或 30 天配置放宽，RSS 也没有排除未来日期。
+- `data/config.github.json` 移除了这些覆盖，7 条 Google News 查询均限定一天。其他配置仍可显式指定 `lookback_hours`。
+- `src/scrapers/rss.py` 在每源数量限制、正文提取和评分前排除过期、未来或无法确定时间的条目。按来源提供的时间判断，优先取发布时间，缺失时尝试更新时间和创建时间。
+- 定时未触发与内容过滤分别排查。1 月 1 日仓库的 Actions 被停用，单个工作流显示启用不足以判断仓库状态。恢复后手动发布成功，保留当天存档。
 
-## Constraints
+## 验证与限制
 
-- Keep `SUB2API_API_KEY` in GitHub Secrets and do not expose credentials.
-- Do not change unrelated source, delivery, or lockfile changes.
-- GitHub schedule timing is approximate because Actions can start late.
-
-## Plan
-
-1. Update the workflow cron and 24-hour window.
-2. Thread the existing token usage snapshot into Pages sidebar rendering.
-3. Add localized labels and regression tests.
-4. Run the full test suite, validate configuration, commit, push, and verify the next workflow run/page.
-
-## Progress
-
-- Root cause and existing token tracker confirmed.
-- Updated the active and disabled workflow templates to run at 01:00 UTC and use a 24-hour global window.
-- Threaded the existing token snapshot into the Pages sidebar with localized labels and an unavailable-usage message.
-- Added regression tests for token rendering, workflow values, and configuration consistency.
-
-## Verification
-
-- Targeted tests passed.
-- `git diff --check` passed before the full-suite run.
-- Full `.venv/bin/pytest -q` passed.
-- Config validation passed with `collection.time_window_hours=24`.
-
-## Risks
-
-- The OpenAI-compatible provider may omit usage fields. The page must report that usage was unavailable instead of claiming zero usage.
-- The 24-hour window reduces normal daily volume. Existing 14-day and 30-day per-source overrides preserve low-frequency engineering coverage.
+- `tests/test_daily_workflow_config.py` 和 `tests/test_rss.py` 覆盖定时配置、搜索时间限制、跨年、时区、边界、缺失时间和每源数量限制。
+- 本地 Python 3.12 运行 `.venv/bin/pytest --tb=short -q -o addopts=''`，1473 项通过。只读采样中 39 个来源均响应，8 个来源共返回 125 条，去重后 123 条，窗口外 0 条。采样未调用模型。
+- 有抓取但没有文章达到评分门槛时，日报仍展示“全部抓取”。没有抓取结果时不会发布新页，独立检查需核对页面。下一次云端定时触发留待实际运行验证。
