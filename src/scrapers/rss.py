@@ -152,6 +152,8 @@ class RSSScraper(BaseScraper):
             FetchResult: Items and per-feed failures
         """
         result = FetchResult()
+        # All feeds in a batch share the same cutoff, including queued requests.
+        until = datetime.now(timezone.utc)
         sources = [source for source in self.config["sources"] if source.enabled]
         slots = asyncio.Semaphore(MAX_CONCURRENT_FEEDS)
         host_locks = {source.url.host: asyncio.Lock() for source in sources}
@@ -161,7 +163,7 @@ class RSSScraper(BaseScraper):
             # from one host cannot prevent other hosts from making progress.
             async with host_locks[source.url.host], slots:
                 try:
-                    return await self._fetch_feed(source, since)
+                    return await self._fetch_feed(source, since, until)
                 except Exception as exc:
                     failure = FetchResult()
                     safe_url = _sanitize_feed_url(str(source.url))
@@ -183,24 +185,21 @@ class RSSScraper(BaseScraper):
         return result
 
     async def _fetch_feed(
-        self, source: RSSSourceConfig, since: datetime
+        self, source: RSSSourceConfig, since: datetime, until: datetime
     ) -> FetchResult:
         """Fetch items from a single RSS feed.
 
         Args:
             source: RSS feed configuration
             since: Only fetch items after this time
+            until: Ignore items dated after the start of collection
 
         Returns:
             FetchResult: Feed content items and entry failures
         """
         result = FetchResult()
         if source.lookback_hours is not None:
-            source_since = min(
-                since,
-                datetime.now(timezone.utc)
-                - timedelta(hours=source.lookback_hours),
-            )
+            source_since = min(since, until - timedelta(hours=source.lookback_hours))
         else:
             source_since = since
 
@@ -238,7 +237,7 @@ class RSSScraper(BaseScraper):
         for ordinal, (entry, link_entry) in enumerate(pairs, start=1):
             try:
                 published_at = self._parse_date(entry)
-                if not published_at or published_at < source_since:
+                if not published_at or not source_since <= published_at <= until:
                     continue
 
                 if source.max_items is not None and len(result.items) >= source.max_items:

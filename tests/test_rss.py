@@ -101,6 +101,33 @@ def test_source_max_items_caps_feed_results() -> None:
     assert [item.title for item in result.items] == ["Item 1", "Item 2"]
 
 
+def test_rss_filters_out_of_window_dates_before_applying_limit(monkeypatch) -> None:
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2027, 1, 1, 1, 17, tzinfo=timezone.utc)
+
+    monkeypatch.setattr("src.scrapers.rss.datetime", FrozenDateTime)
+    entries = [
+        ("stale", "Thu, 31 Dec 2026 01:16:59 GMT"),
+        ("future", "Fri, 01 Jan 2027 09:17:01 +0800"),
+        ("undated", ""),
+        ("start", "Thu, 31 Dec 2026 09:17:00 +0800"),
+        ("end", "Fri, 01 Jan 2027 01:17:00 GMT"),
+    ]
+    feed = '<rss version="2.0"><channel>' + "".join(
+        f"<item><title>{title}</title><pubDate>{date}</pubDate></item>"
+        for title, date in entries
+    ) + "</channel></rss>"
+    source = RSSSourceConfig(name="Daily", url="https://example.com/rss", max_items=2)
+    since = datetime(2026, 12, 31, 1, 17, tzinfo=timezone.utc)
+
+    result = asyncio.run(RSSScraper([source], _make_feed_client(feed)).fetch(since))
+
+    assert not result.failures
+    assert [item.title for item in result.items] == ["start", "end"]
+
+
 @pytest.mark.parametrize("body,content_type,status", [
     ("<html><head><title>Just a moment...</title></head><body>403</body></html>", "text/html", "failure"),
     ("", "text/html", "failure"),
